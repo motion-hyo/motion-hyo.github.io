@@ -1,0 +1,39 @@
+name: publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: unpack site.zip
+        run: |
+          if [ -f site.zip ]; then
+            unzip -oq site.zip
+            rm site.zip
+            git config user.name "github-actions"
+            git config user.email "github-actions@users.noreply.github.com"
+            git add -A
+            git commit -m "unpack site.zip"
+            git push
+          fi
+      - name: build
+        run: |
+          if [ -f build.py ]; then python3 build.py; else mkdir -p _site; echo "coming soon" > _site/index.html; fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
