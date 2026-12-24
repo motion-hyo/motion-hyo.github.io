@@ -6,25 +6,26 @@
 :root{--bg:#0f131b;--card:#1a202c;--ink:#eef1f7;--sub:#9aa5b8;--line:#303849;color-scheme:dark}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,"Hiragino Sans",sans-serif}
 button,input{font:inherit;color:inherit}
-.app{max-width:500px;margin:auto;height:100%;display:flex;flex-direction:column}
+.app{max-width:500px;margin:auto;height:100%;height:100dvh;display:flex;flex-direction:column}
 nav{display:flex;justify-content:center;gap:8px;padding:8px}
 nav button{background:none;border:0;border-bottom:3px solid transparent;padding:4px 14px;font-weight:700;color:var(--sub)}
 nav button[aria-pressed="true"]{color:var(--ink);border-color:var(--ink)}
 .view{flex:1;min-height:0;overflow-y:auto}
 #feed{scroll-snap-type:y mandatory;overscroll-behavior:contain}
-.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
+.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden;box-sizing:border-box;padding-bottom:150px}
 .frame{width:330px;height:225px;position:relative}
 .screen{width:220px;height:150px;position:absolute;left:0;top:0;transform:scale(1.5);transform-origin:0 0;overflow:hidden;background:#141a26;border-radius:8px;display:grid;place-items:center;perspective:400px}
-.cap{position:absolute;left:16px;right:96px;bottom:20px}.cap h2{margin:0;font-size:22px}.cap small{color:var(--sub)}
-.open{position:absolute;right:12px;bottom:24px;width:68px;height:68px;border-radius:50%;border:0;background:var(--k);color:#fff;font-weight:700;font-size:12px;line-height:1.4}
+.cap{position:absolute;left:16px;right:96px;bottom:84px}.cap h2{margin:0;font-size:21px;line-height:1.4}.cap p{margin:4px 0 2px;font-size:13px;line-height:1.6}.cap small{color:var(--sub);font-size:12px}
+.open{position:absolute;right:12px;bottom:92px;width:68px;height:68px;border-radius:50%;border:0;background:var(--k);color:#fff;font-weight:700;font-size:12px;line-height:1.4}
 .date{color:var(--sub);font-size:12px;text-align:center}
-#list{padding:0 12px 24px;box-sizing:border-box}
+#list,#ama{padding:0 12px 24px;box-sizing:border-box}
+.task{background:var(--card);border:2px solid var(--k);border-radius:10px;padding:10px 12px;margin:0 0 12px}.task b{display:block;font-size:12px;color:var(--sub)}
 #q{width:100%;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:16px}
 .item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:0;border-left:6px solid var(--c);border-radius:8px;padding:10px;margin-top:8px}
 .item b{width:34px;text-align:center;font-size:18px}.item small{display:block;color:var(--sub)}
-#sheet{position:fixed;left:0;right:0;bottom:0;margin:auto;max-width:500px;height:75%;background:var(--bg);border-top:1px solid var(--line);border-radius:18px 18px 0 0;display:flex;flex-direction:column}
+#sheet{position:fixed;left:0;right:0;top:0;bottom:0;margin:auto;max-width:500px;background:var(--bg);z-index:5;display:flex;flex-direction:column}
 #sheet[hidden],.view[hidden]{display:none}
-.sh{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}
+.sh{display:flex;justify-content:space-between;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;border-bottom:1px solid var(--line)}
 .sh button{background:var(--card);border:0;border-radius:8px;padding:8px 14px}
 #body{overflow-y:auto;padding:12px 14px 32px;overscroll-behavior:contain}
 #yt{color:#8ab4ff}
@@ -39,7 +40,8 @@ nav button[aria-pressed="true"]{color:var(--ink);border-color:var(--ink)}
 .mini{display:block;position:relative;overflow:hidden;border-radius:5px;background:#141a26;flex:none;width:66px;height:45px}.mini>span{position:absolute;left:0;top:0;width:220px;height:150px;transform:scale(.3);transform-origin:0 0;display:grid;place-items:center;overflow:hidden;perspective:400px}
 </style></head><body>
 <div class="app">
-<nav><button id="tFeed" aria-pressed="true">スワイプ</button><button id="tList" aria-pressed="false">リスト</button></nav>
+<nav><button id="tAma" aria-pressed="false">初心者用</button><button id="tFeed" aria-pressed="true">スワイプ</button><button id="tList" aria-pressed="false">リスト</button></nav>
+<div class="view" id="ama" hidden><p class="date">初心者の練習コース。1番から順にAEで作ってみよう。</p><div id="course"></div></div>
 <div class="view" id="feed"></div>
 <div class="view" id="list" hidden><p class="date">全108種類。押すと詳しいページが開きます。<br><small>最終更新日：2026年12月25日</small></p><input id="q" type="search" placeholder="さがす（例：雨、ワイプ）" aria-label="検索"><div id="items"></div></div>
 </div>
@@ -218,12 +220,12 @@ const feed=$("feed");
 ALL.forEach(m=>{
   const sym=m.e[0].replace(/(..)\d$/,"$1"),d=document.createElement("section");
   d.className="slide";d.dataset.id=m.id;d.style.setProperty("--k",m.col[1]);
-  d.innerHTML=`<div class="frame"><div class="screen"></div></div><div class="cap"><small>${m.id} / ${ALL.length}　${m.col[0]}・${m.y+1}段目</small><h2>${m.e[1]}</h2></div><button class="open">作り方<br>を見る</button>`;
+  d.innerHTML=`<div class="frame"><div class="screen"></div></div><div class="cap"><h2>${m.e[1]}</h2><p>${m.e[2]}</p><small>${m.id} / ${ALL.length}　${m.col[0]}・${m.y+1}段目</small></div><button class="open">作り方<br>を見る</button>`;
   d.querySelector(".open").onclick=()=>open_(m);feed.appendChild(d);m.el=d;
   const i=document.createElement("button");i.className="item";i.style.setProperty("--c",m.col[1]);
   i.dataset.q=(m.e[1]+m.col[0]+m.e[2]).toLowerCase();
   i.innerHTML=`<b>${ASSETS.icon[m.id]?`<img src="${ASSETS.icon[m.id]}" alt="" width="32">`:sym}</b><span>${m.e[1]}<small>${m.col[0]}・${m.y+1}段目</small></span>`;
-  i.onclick=()=>{view(true);m.el.scrollIntoView();play(m);open_(m)};$("items").appendChild(i);
+  i.onclick=()=>{view("feed");m.el.scrollIntoView();play(m);open_(m)};$("items").appendChild(i);
 });
 let now;
 function play(m){
@@ -233,19 +235,27 @@ function play(m){
 }
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)play(ALL[e.target.dataset.id-1])}),{root:feed,threshold:.6});
 ALL.forEach(m=>io.observe(m.el));
-function open_(m){
+function open_(m,task){
+  $("sheet").style.setProperty("--k",m.col[1]);
   const u=ASSETS.youtube[m.id];
   $("title").textContent=m.e[1];
-  $("body").innerHTML=`<p><small>始まりは、最初のコンポを作った直後の画面。Windowsは Command→Ctrl、Option→Alt。</small></p>${stepsHTML(m.id)}`+(u?`<p><a id="yt" href="${u}" target="_blank" rel="noopener">▶ 解説動画を見る</a></p>`:`<p><small>動画は準備中。</small></p>`);
+  $("body").innerHTML=(task?`<p class="task"><b>練習課題</b>${task}</p>`:"")+`<p><small>始まりは、最初のコンポを作った直後の画面。Windowsは Command→Ctrl、Option→Alt。</small></p>${stepsHTML(m.id)}`+(u?`<p><a id="yt" href="${u}" target="_blank" rel="noopener">▶ 解説動画を見る</a></p>`:`<p><small>動画は準備中。</small></p>`);
   $("sheet").hidden=false;$("body").scrollTop=0;
 }
-function view(f){$("feed").hidden=!f;$("list").hidden=f;$("tFeed").setAttribute("aria-pressed",f);$("tList").setAttribute("aria-pressed",!f);$("sheet").hidden=true}
-$("tFeed").onclick=()=>view(true);$("tList").onclick=()=>view(false);
+function view(v){for(const [id,t] of [["ama","tAma"],["feed","tFeed"],["list","tList"]]){$(id).hidden=id!==v;$(t).setAttribute("aria-pressed",id===v)}$("sheet").hidden=true}
+$("tAma").onclick=()=>view("ama");$("tFeed").onclick=()=>view("feed");$("tList").onclick=()=>view("list");
 $("close").onclick=()=>$("sheet").hidden=true;
 $("q").oninput=()=>{const q=$("q").value.trim().toLowerCase();document.querySelectorAll(".item").forEach(i=>i.style.display=i.dataset.q.includes(q)?"":"none")};
 /* 見えているマスだけ映像を流す */
 const miniIO=new IntersectionObserver(es=>es.forEach(x=>{const m=x.target,t=m.firstChild;if(x.isIntersecting){if(!t.firstChild){ST=t;preview(m.id_,m.k_)}}else t.innerHTML=""}),{rootMargin:"60px"});
 function mini(host,id,k,color){const m=document.createElement("span"),t=document.createElement("span");m.className="mini";m.setAttribute("aria-hidden","true");m.id_=id;m.k_=k;t.style.setProperty("--k",color);m.appendChild(t);host.replaceWith(m);miniIO.observe(m)}
 document.querySelectorAll(".item").forEach((b,i)=>{const m=ALL[i];if(!ASSETS.icon[m.id])mini(b.querySelector("b"),m.id,m.e[3],m.col[1])});
+const AMA=[["位置","四角を1秒で左から右へ動かそう。"],["スケール","ロゴを0%から100%に出そう。"],["回転","四角を1秒で1回転させよう。"],["不透明度","文字を1秒でフェードインさせよう。"],["イージーイーズ","1番の動きにF9をかけて違いを見比べよう。"],["落下","ボールを上から落として中央で止めよう。"],["スライドイン","名前のテロップを画面の外から出そう。"],["ポップ","アイコンをポンッと出そう。"],["モーションパス","丸をS字に沿って動かそう。"],["ループ","往復する動きをずっと繰り返そう。"],["シェイプ登場","線を中央から左右に伸ばそう。"],["パスのトリミング","手描き風の丸を描くように出そう。"],["マスクワイプ","写真を左から右へ少しずつ見せよう。"],["クロスフェード","写真2枚をなめらかに切り替えよう。"],["タイプライター","自分の名前を1文字ずつ出そう。"],["ウィグル","文字を小さくふるえさせよう。"],["グロー","文字をネオンのように光らせよう。"],["ブラーイン","ぼけた状態からピントを合わせて出そう。"],["プッシュ","次の写真で前の写真を押し出そう。"],["モーションタイル","黒いフチが出ないように画面を揺らそう。"]];
+AMA.forEach(([name,task],n)=>{
+  const m=ALL.find(x=>x.e[1]===name),b=document.createElement("button");
+  b.className="item";b.style.setProperty("--c",m.col[1]);
+  b.innerHTML=`<b></b><span><small>STEP ${n+1}</small>${name}<small>${task}</small></span>`;
+  b.onclick=()=>open_(m,task);$("course").appendChild(b);mini(b.querySelector("b"),m.id,m.e[3],m.col[1]);
+});
 play(ALL[0]);
 </script></body></html>
