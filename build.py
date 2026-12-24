@@ -22,7 +22,7 @@ def head(title,desc,path):
       +(f'<meta name="google-site-verification" content="{esc(v)}">\n' if v else ''))
 links=''.join(f'<li><a href="/motion/{i}/">{esc(e[1])}の作り方</a></li>' for i,e,*_ in ALL)
 INDEX=f'<details class="all" style="margin:24px 0"><summary>作り方の一覧（全{len(ALL)}）</summary><ul>{links}</ul></details>'
-ME='<p><a style="color:inherit" href="https://lzuna0032-design.github.io/izuna.github.io/">作った人のサイト</a></p>'; INDEX+=ME
+ME='<p><a style="display:inline-block;color:inherit;text-decoration:none;border:1px solid rgba(128,128,128,.55);border-radius:999px;padding:12px 22px;font-size:14px" href="https://lzuna0032-design.github.io/izuna.github.io/">作った人のサイト</a></p>'; INDEX+=ME
 def app(src,kind):
     s=read(f'src/{src}.html')
     s=s.replace('/*__C__*/',json.dumps(C,ensure_ascii=False,separators=(',',':'))).replace('/*__STEPS__*/',json.dumps(STEPS,ensure_ascii=False,separators=(',',':')))
