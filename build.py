@@ -22,6 +22,7 @@ def head(title,desc,path):
       +(f'<meta name="google-site-verification" content="{esc(v)}">\n' if v else ''))
 links=''.join(f'<li><a href="/motion/{i}/">{esc(e[1])}の作り方</a></li>' for i,e,*_ in ALL)
 INDEX=f'<details class="all" style="margin:24px 0"><summary>作り方の一覧（全{len(ALL)}）</summary><ul>{links}</ul></details>'
+ME='<p><a style="color:inherit" href="https://lzuna0032-design.github.io/izuna.github.io/">作った人のサイト</a></p>'; INDEX+=ME
 def app(src,kind):
     s=read(f'src/{src}.html')
     s=s.replace('/*__C__*/',json.dumps(C,ensure_ascii=False,separators=(',',':'))).replace('/*__STEPS__*/',json.dumps(STEPS,ensure_ascii=False,separators=(',',':')))
@@ -51,6 +52,7 @@ for k,(i,e,col,color,y) in enumerate(ALL):
       +f'<style>{CSS}</style></head><body><main>\n<p><a href="/">← {NAME}にもどる</a></p>\n<h1>{esc(e[1])}の作り方（After Effects）</h1>\n'
       f'<p style="color:{color}">{esc(col)}の列・{y}段目</p>\n<video src="/v/sp/{i}.mp4" autoplay loop muted playsinline controls></video>\n<p>{esc(e[2])}</p>\n'
       f'<h2>手順</h2>\n<p><small>最初のコンポを作った直後の画面から始めます。Windowsは Command→Ctrl、Option→Alt。</small></p>\n<ol>{ol}</ol>\n<nav>{nav}</nav>\n</main></body></html>\n')
+_=[write(p[6:],read(p).replace('</main>',ME+'</main>')) for p in __import__('glob').glob('_site/motion/*/index.html')]
 urls=['/']+[f'/motion/{i}/' for i,*_ in ALL]
 write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{BASE}{u}</loc></url>' for u in urls)+'</urlset>\n')
 write('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
